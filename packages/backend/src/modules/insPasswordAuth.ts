@@ -86,6 +86,7 @@ class FailedAttemptLimiter {
   recordSuccess(key: string): void {
     this.attempts.delete(key);
   }
+}
 
 function timingSafeStringEqual(a: string, b: string): boolean {
   const ha = crypto.createHash('sha256').update(a).digest();
