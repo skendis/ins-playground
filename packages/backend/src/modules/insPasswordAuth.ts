@@ -25,6 +25,9 @@ const COOKIE_NAME = 'ins-password-session';
 const COOKIE_PATH = '/api/auth';
 const MAX_FAILED_ATTEMPTS = 5;
 const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
+// Global backstop against X-Forwarded-For rotation: even if an attacker
+// spoofs a fresh client IP per request, credential guessing stalls.
+const MAX_GLOBAL_FAILED_ATTEMPTS = 20;
 const MAX_INPUT_LENGTH = 256;
 
 /**
@@ -33,9 +36,22 @@ const MAX_INPUT_LENGTH = 256;
  */
 class FailedAttemptLimiter {
   private attempts = new Map<string, { count: number; resetAt: number }>();
+  private global = { count: 0, resetAt: 0 };
 
   check(key: string): void {
     const now = Date.now();
+    if (
+      this.global.resetAt > now &&
+      this.global.count >= MAX_GLOBAL_FAILED_ATTEMPTS
+    ) {
+      const minutes = Math.max(
+        1,
+        Math.ceil((this.global.resetAt - now) / 60000),
+      );
+      throw new NotAllowedError(
+        `Too many failed sign-in attempts, try again in ${minutes} minute(s)`,
+      );
+    }
     const rec = this.attempts.get(key);
     if (rec && rec.resetAt > now && rec.count >= MAX_FAILED_ATTEMPTS) {
       const minutes = Math.max(1, Math.ceil((rec.resetAt - now) / 60000));
@@ -53,6 +69,11 @@ class FailedAttemptLimiter {
     } else {
       rec.count += 1;
     }
+    if (this.global.resetAt <= now) {
+      this.global = { count: 1, resetAt: now + ATTEMPT_WINDOW_MS };
+    } else {
+      this.global.count += 1;
+    }
     if (this.attempts.size > 1000) {
       for (const [k, v] of this.attempts) {
         if (v.resetAt <= now) {
@@ -65,7 +86,6 @@ class FailedAttemptLimiter {
   recordSuccess(key: string): void {
     this.attempts.delete(key);
   }
-}
 
 function timingSafeStringEqual(a: string, b: string): boolean {
   const ha = crypto.createHash('sha256').update(a).digest();
@@ -74,9 +94,18 @@ function timingSafeStringEqual(a: string, b: string): boolean {
 }
 
 function clientKey(req: Request): string {
+  // The platform proxy (Render) sets/appends the real client IP last in
+  // X-Forwarded-For; earlier entries are client-supplied and untrusted, so
+  // the rightmost entry is the honest key against header rotation.
   const fwd = req.headers['x-forwarded-for'];
-  const first = Array.isArray(fwd) ? fwd[0] : fwd?.split(',')[0];
-  return (first ?? req.ip ?? req.socket.remoteAddress ?? 'unknown').trim();
+  if (fwd) {
+    const raw = Array.isArray(fwd) ? fwd.join(',') : fwd;
+    const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      return parts[parts.length - 1];
+    }
+  }
+  return (req.ip ?? req.socket.remoteAddress ?? 'unknown').trim();
 }
 
 function readCookie(req: Request, name: string): string | undefined {
