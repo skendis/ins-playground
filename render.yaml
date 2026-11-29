@@ -12,7 +12,7 @@ services:
     healthCheckPath: /.backstage/health/v1/readiness
     envVars:
       - key: NODE_VERSION
-        value: '22'
+        value: '24'
       - key: NODE_ENV
         value: production
       # GitHub PAT used by the templates that write to this repository
