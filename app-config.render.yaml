@@ -22,6 +22,35 @@ backend:
     client: better-sqlite3
     connection: ':memory:'
 
+catalog:
+  # app-config.yaml's file locations are relative to the local dev working
+  # directory (packages/backend) and do not resolve on Render, where the
+  # backend runs from the repo root. These url locations read the same files
+  # through the GitHub integration instead. This list replaces app-config.yaml's.
+  locations:
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/entities.yaml
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/template/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/template-static-site/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/template-install-skill/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/ai-resources.yaml
+      rules:
+        - allow: [AiResource]
+    - type: url
+      target: https://github.com/skendis/ins-playground/blob/main/examples/org.yaml
+      rules:
+        - allow: [User, Group]
+
 auth:
   environment: production
   # SECURITY: app-config.yaml enables the guest provider for local use.
