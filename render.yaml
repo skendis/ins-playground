@@ -7,7 +7,7 @@ services:
     name: ins-playground-backstage
     runtime: node
     plan: free
-    buildCommand: yarn install --immutable && yarn tsc && yarn build:backend
+    buildCommand: yarn install --immutable && yarn tsc && yarn build:backend && tar xzf packages/backend/dist/skeleton.tar.gz && yarn install && tar xzf packages/backend/dist/bundle.tar.gz
     startCommand: node packages/backend --config app-config.yaml --config app-config.render.yaml
     healthCheckPath: /.backstage/health/v1/readiness
     envVars:

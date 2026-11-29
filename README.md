@@ -74,8 +74,10 @@ its health check on this repo.
    - `APP_CONFIG_app_baseUrl` and `APP_CONFIG_backend_baseUrl` — the
      service's public URL, e.g. `https://ins-playground-backstage.onrender.com`.
 3. Deploy. Render builds with `yarn install --immutable && yarn tsc && yarn
-   build:backend` and starts `node packages/backend --config app-config.yaml
-   --config app-config.render.yaml`, health-checked at `/.backstage/health/v1/readiness`.
+   build:backend`, then unpacks the backend bundle (the same steps the
+   Dockerfile uses), and starts `node packages/backend --config
+   app-config.yaml --config app-config.render.yaml`, health-checked at
+   `/.backstage/health/v1/readiness`.
 
 Notes:
 
