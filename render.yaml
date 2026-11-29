@@ -1,0 +1,26 @@
+# Render Blueprint for this Backstage app.
+# See README.md, "Deploy to Render", before creating the service: the
+# environment variables below marked sync: false must be set, and guest
+# sign-in must stay disabled on a public URL.
+services:
+  - type: web
+    name: ins-playground-backstage
+    runtime: node
+    plan: free
+    buildCommand: yarn install --immutable && yarn tsc && yarn build:backend
+    startCommand: node packages/backend --config app-config.yaml --config app-config.render.yaml
+    healthCheckPath: /.backstage/health/v1/readiness
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      # GitHub PAT used by the templates that write to this repository
+      # (Contents read/write on skendis/ins-playground).
+      - key: GITHUB_TOKEN
+        sync: false
+      # Public URL of the service, e.g. https://ins-playground-backstage.onrender.com
+      - key: APP_CONFIG_app_baseUrl
+        sync: false
+      - key: APP_CONFIG_backend_baseUrl
+        sync: false

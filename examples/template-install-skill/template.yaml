@@ -4,7 +4,7 @@ kind: Template
 metadata:
   name: install-backstage-skill
   title: Install Agent Skill from backstage.io
-  description: Installs a published backstage.io agent skill into this repository's .claude/skills directory via a pull request
+  description: Installs a published backstage.io agent skill into this repository's .claude/skills directory with one commit to main
 spec:
   owner: user:guest
   type: skill
@@ -143,20 +143,19 @@ spec:
         url: https://backstage.io/.well-known/skills/backend-plugin-development/references/testing.md
         targetPath: .claude/skills/backend-plugin-development/references/testing.md
 
-    # Publish as a pull request against the existing repository. This action
-    # creates a branch with only the new skill files and opens a PR; it never
-    # force-pushes or replaces the existing repository contents.
-    - id: publish-pr
-      name: Open pull request
-      action: publish:github:pull-request
+    # Commit the skill files to the existing repository in a single commit.
+    # Custom action (plugins/scaffolder-backend-module-skill-install): the new
+    # tree is based on the current HEAD tree, so all existing files are
+    # preserved and only .claude/skills/<skill>/ is added or updated.
+    - id: commit
+      name: Commit to repository
+      action: github:contents:commit
       input:
         repoUrl: github.com?owner=skendis&repo=ins-playground
-        branchName: backstage/install-skill-${{ parameters.skill }}
-        title: Install ${{ parameters.skill }} skill
-        description: Adds the ${{ parameters.skill }} agent skill from https://backstage.io/.well-known/skills to .claude/skills, installed from the Backstage skills marketplace.
-        update: true
+        commitMessage: Install ${{ parameters.skill }} skill
+        branch: main
 
   output:
     links:
-      - title: Pull request
-        url: ${{ steps['publish-pr'].output.remoteUrl }}
+      - title: Repository
+        url: ${{ steps['commit'].output.repoContentsUrl }}

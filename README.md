@@ -59,6 +59,41 @@ to GitHub:
   yarn start
   ```
 
+## Deploy to Render
+
+The repo includes a [Render Blueprint](https://render.com/docs/blueprint-spec)
+(`render.yaml`) and matching config (`app-config.render.yaml`) that run the
+app as a single Node web service. The backend build it uses
+(`yarn build:backend` + `node packages/backend`) is verified to boot and pass
+its health check on this repo.
+
+1. Fork/push this repo and in Render choose **New > Blueprint**, pointing at
+   the repo. Render picks up `render.yaml` automatically.
+2. When prompted, set the secret environment variables:
+   - `GITHUB_TOKEN` — token with **Contents: Read and write** on this repo.
+   - `APP_CONFIG_app_baseUrl` and `APP_CONFIG_backend_baseUrl` — the
+     service's public URL, e.g. `https://ins-playground-backstage.onrender.com`.
+3. Deploy. Render builds with `yarn install --immutable && yarn tsc && yarn
+   build:backend` and starts `node packages/backend --config app-config.yaml
+   --config app-config.render.yaml`, health-checked at `/.backstage/health/v1/readiness`.
+
+Notes:
+
+- **Security:** the local config signs you in as a guest. Backstage refuses
+  guest sign-in in production unless a `dangerouslyAllowOutsideDevelopment`
+  flag is set — never set it on a public URL. The **Install Agent Skill**
+  template commits to this repository using `GITHUB_TOKEN`, so anyone who can
+  run templates can write to your repo. To open the deployed app to real
+  users, configure a proper auth provider first (e.g. [GitHub
+  OAuth](https://backstage.io/docs/auth/github/provider), see the commented
+  block in `app-config.render.yaml`).
+- **State:** the Render config uses in-memory SQLite, so catalog contents and
+  template task history reset on each deploy/restart; entities and templates
+  re-register from config on boot. Add a managed Postgres and switch
+  `app-config.render.yaml`'s `database` section if you want persistence.
+- The **free plan** idles after inactivity, so the first request after a
+  quiet period can take up to a minute.
+
 ## Tests
 
 ```sh

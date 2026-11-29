@@ -131,9 +131,13 @@ export const SkillsMarketplacePage = () => {
       <Header title="Skills Marketplace" />
       <Container>
         <p style={{ maxWidth: 720 }}>
-          Browse agent skills published on backstage.io. Click Install to
-          download a skill as a zip, then unpack it into your repository's
-          .claude/skills directory - or copy the skills.sh CLI command to
+          Browse agent skills published on backstage.io. To install one into
+          this repository, run the{' '}
+          <a href="/create/templates/default/install-backstage-skill">
+            Install Agent Skill template
+          </a>{' '}
+          - it commits the skill to .claude/skills on the main branch. You can
+          also download a skill as a zip, or copy the skills.sh CLI command to
           install it from your terminal instead.
         </p>
         {loading ? (

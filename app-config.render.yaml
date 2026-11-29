@@ -1,0 +1,42 @@
+# Backstage configuration for deploying to Render.
+# See README.md, "Deploy to Render", for the full setup and security notes.
+#
+# Loaded explicitly (after app-config.yaml, which it overrides):
+#   node packages/backend --config app-config.yaml --config app-config.render.yaml
+
+app:
+  # Set APP_CONFIG_app_baseUrl to the service's public URL, e.g.
+  # https://ins-playground-backstage.onrender.com
+  baseUrl: ${APP_CONFIG_app_baseUrl}
+
+backend:
+  baseUrl: ${APP_CONFIG_backend_baseUrl}
+  # Render routes traffic to the port in the PORT environment variable.
+  listen: ':${PORT}'
+  cors:
+    origin: ${APP_CONFIG_app_baseUrl}
+  # In-memory SQLite keeps the demo self-contained (no database service).
+  # The catalog and scaffolder task history reset on every deploy/restart;
+  # entities and templates re-register from app-config.yaml on boot.
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+
+auth:
+  environment: production
+  # SECURITY: app-config.yaml enables the guest provider for local use.
+  # Backstage refuses to register the guest provider when NODE_ENV is not
+  # development unless `dangerouslyAllowOutsideDevelopment: true` is set -
+  # never set it for a publicly reachable instance: this app's software
+  # templates can commit to your GitHub repository using GITHUB_TOKEN, so
+  # guest access online would let anyone write to your repo. To open the
+  # deployed app to real users, configure a proper provider instead, e.g.
+  # GitHub OAuth (https://backstage.io/docs/auth/github/provider):
+  #
+  # providers:
+  #   github:
+  #     production:
+  #       clientId: ${AUTH_GITHUB_CLIENT_ID}
+  #       clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+  #
+  # (The app's sign-in page must also list the provider; see the README.)
