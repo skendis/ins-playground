@@ -71,6 +71,9 @@ its health check on this repo.
    the repo. Render picks up `render.yaml` automatically.
 2. When prompted, set the secret environment variables:
    - `GITHUB_TOKEN` — token with **Contents: Read and write** on this repo.
+   - `INS_PASSWORD_HASH` — a bcrypt hash of the portal sign-in password
+     (username `sergei`; generate with `npx bcryptjs-cli` or any bcrypt tool,
+     never commit the password or hash).
    - `APP_CONFIG_app_baseUrl` and `APP_CONFIG_backend_baseUrl` — the
      service's public URL, e.g. `https://ins-playground-backstage.onrender.com`.
 3. Deploy. Render builds with `yarn install --immutable && yarn tsc && yarn
@@ -83,12 +86,13 @@ Notes:
 
 - **Security:** the local config signs you in as a guest. Backstage refuses
   guest sign-in in production unless a `dangerouslyAllowOutsideDevelopment`
-  flag is set — never set it on a public URL. The **Install Agent Skill**
-  template commits to this repository using `GITHUB_TOKEN`, so anyone who can
-  run templates can write to your repo. To open the deployed app to real
-  users, configure a proper auth provider first (e.g. [GitHub
-  OAuth](https://backstage.io/docs/auth/github/provider), see the commented
-  block in `app-config.render.yaml`).
+  flag is set — never set it on a public URL. The deployed app signs in with
+  the single-user `ins-password` provider
+  (`packages/backend/src/modules/insPasswordAuth.ts`): bcrypt-verified
+  credentials, throttling of failed attempts (5 per 10 minutes per IP), and
+  an httpOnly session cookie. The **Install Agent Skill** template commits
+  to this repository using `GITHUB_TOKEN`, so sign-in also gates repo write
+  access.
 - **State:** the Render config uses in-memory SQLite, so catalog contents and
   template task history reset on each deploy/restart; entities and templates
   re-register from config on boot. Add a managed Postgres and switch

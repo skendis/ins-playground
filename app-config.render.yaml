@@ -58,14 +58,14 @@ auth:
   # development unless `dangerouslyAllowOutsideDevelopment: true` is set -
   # never set it for a publicly reachable instance: this app's software
   # templates can commit to your GitHub repository using GITHUB_TOKEN, so
-  # guest access online would let anyone write to your repo. To open the
-  # deployed app to real users, configure a proper provider instead, e.g.
-  # GitHub OAuth (https://backstage.io/docs/auth/github/provider):
+  # guest access online would let anyone write to your repo.
   #
-  # providers:
-  #   github:
-  #     production:
-  #       clientId: ${AUTH_GITHUB_CLIENT_ID}
-  #       clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
-  #
-  # (The app's sign-in page must also list the provider; see the README.)
+  # The deployed app instead uses the single-user ins-password provider
+  # (packages/backend/src/modules/insPasswordAuth.ts): bcrypt-verified
+  # credentials, per-IP throttling of failed attempts, and an httpOnly
+  # session cookie. The bcrypt hash comes from the INS_PASSWORD_HASH env
+  # var set in the Render dashboard (never committed).
+  providers:
+    ins-password:
+      username: sergei
+      passwordHash: ${INS_PASSWORD_HASH}

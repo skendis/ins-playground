@@ -48,6 +48,7 @@
     "@backstage/plugin-user-settings-backend": "^0.4.9",
     "@internal/backstage-plugin-scaffolder-backend-module-skill-install": "workspace:^",
     "app": "link:../app",
+    "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.0.0",
     "node-gyp": "^10.0.0",
     "pg": "^8.11.3"
