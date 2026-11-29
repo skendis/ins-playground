@@ -105,6 +105,10 @@ backend:
   #   keys:
   #     - secret: ${BACKEND_SECRET}
   baseUrl: http://localhost:7007
+  reading:
+    # Needed by the install-backstage-skill template to fetch skill files
+    allow:
+      - host: backstage.io
   listen:
     port: 7007
     # Uncomment the following host directive to bind to specific interfaces
@@ -201,6 +205,12 @@ catalog:
     # Static website template
     - type: file
       target: ../../examples/template-static-site/template.yaml
+      rules:
+        - allow: [Template]
+
+    # Install agent skills from backstage.io into this repository
+    - type: file
+      target: ../../examples/template-install-skill/template.yaml
       rules:
         - allow: [Template]
 

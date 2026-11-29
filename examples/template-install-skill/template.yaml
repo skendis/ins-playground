@@ -1,0 +1,162 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+# https://backstage.io/docs/features/software-catalog/descriptor-format#kind-template
+kind: Template
+metadata:
+  name: install-backstage-skill
+  title: Install Agent Skill from backstage.io
+  description: Installs a published backstage.io agent skill into this repository's .claude/skills directory via a pull request
+spec:
+  owner: user:guest
+  type: skill
+
+  parameters:
+    - title: Choose a skill
+      required:
+        - skill
+      properties:
+        skill:
+          title: Skill
+          type: string
+          description: Skill published at https://backstage.io/.well-known/skills
+          enum:
+            - mui-to-bui-migration
+            - new-frontend-system-migration
+            - frontend-plugin-development
+            - plugin-analytics-instrumentation
+            - onboard-to-openapi-server
+            - backend-plugin-development
+
+  steps:
+    # One fetch step per known skill file; only the steps for the chosen skill run.
+    # File lists mirror https://backstage.io/.well-known/skills (2026-11-29).
+    - id: fetch-skill-md-mui
+      if: ${{ parameters.skill === 'mui-to-bui-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/mui-to-bui-migration/SKILL.md
+        targetPath: .claude/skills/mui-to-bui-migration/SKILL.md
+    - id: fetch-mui-1
+      if: ${{ parameters.skill === 'mui-to-bui-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/mui-to-bui-migration/references/standalone-migration.md
+        targetPath: .claude/skills/mui-to-bui-migration/references/standalone-migration.md
+    - id: fetch-mui-2
+      if: ${{ parameters.skill === 'mui-to-bui-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/mui-to-bui-migration/references/out-of-scope.md
+        targetPath: .claude/skills/mui-to-bui-migration/references/out-of-scope.md
+    - id: fetch-mui-3
+      if: ${{ parameters.skill === 'mui-to-bui-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/mui-to-bui-migration/references/leftover-cleanup.md
+        targetPath: .claude/skills/mui-to-bui-migration/references/leftover-cleanup.md
+
+    - id: fetch-skill-md-nfs
+      if: ${{ parameters.skill === 'new-frontend-system-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/new-frontend-system-migration/SKILL.md
+        targetPath: .claude/skills/new-frontend-system-migration/SKILL.md
+    - id: fetch-nfs-1
+      if: ${{ parameters.skill === 'new-frontend-system-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/new-frontend-system-migration/references/app.md
+        targetPath: .claude/skills/new-frontend-system-migration/references/app.md
+    - id: fetch-nfs-2
+      if: ${{ parameters.skill === 'new-frontend-system-migration' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/new-frontend-system-migration/references/plugin.md
+        targetPath: .claude/skills/new-frontend-system-migration/references/plugin.md
+
+    - id: fetch-skill-md-fpd
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/SKILL.md
+        targetPath: .claude/skills/frontend-plugin-development/SKILL.md
+    - id: fetch-fpd-1
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/plugin-packaging.md
+        targetPath: .claude/skills/frontend-plugin-development/references/plugin-packaging.md
+    - id: fetch-fpd-2
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/app-integration.md
+        targetPath: .claude/skills/frontend-plugin-development/references/app-integration.md
+    - id: fetch-fpd-3
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/entity-content.md
+        targetPath: .claude/skills/frontend-plugin-development/references/entity-content.md
+    - id: fetch-fpd-4
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/dev-app.md
+        targetPath: .claude/skills/frontend-plugin-development/references/dev-app.md
+    - id: fetch-fpd-5
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/testing.md
+        targetPath: .claude/skills/frontend-plugin-development/references/testing.md
+    - id: fetch-fpd-6
+      if: ${{ parameters.skill === 'frontend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/frontend-plugin-development/references/troubleshooting.md
+        targetPath: .claude/skills/frontend-plugin-development/references/troubleshooting.md
+
+    - id: fetch-skill-md-pai
+      if: ${{ parameters.skill === 'plugin-analytics-instrumentation' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/plugin-analytics-instrumentation/SKILL.md
+        targetPath: .claude/skills/plugin-analytics-instrumentation/SKILL.md
+
+    - id: fetch-skill-md-oos
+      if: ${{ parameters.skill === 'onboard-to-openapi-server' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/onboard-to-openapi-server/SKILL.md
+        targetPath: .claude/skills/onboard-to-openapi-server/SKILL.md
+
+    - id: fetch-skill-md-bpd
+      if: ${{ parameters.skill === 'backend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/backend-plugin-development/SKILL.md
+        targetPath: .claude/skills/backend-plugin-development/SKILL.md
+    - id: fetch-bpd-1
+      if: ${{ parameters.skill === 'backend-plugin-development' }}
+      action: fetch:plain:file
+      input:
+        url: https://backstage.io/.well-known/skills/backend-plugin-development/references/testing.md
+        targetPath: .claude/skills/backend-plugin-development/references/testing.md
+
+    # Publish as a pull request against the existing repository. This action
+    # creates a branch with only the new skill files and opens a PR; it never
+    # force-pushes or replaces the existing repository contents.
+    - id: publish-pr
+      name: Open pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=skendis&repo=ins-playground
+        branchName: backstage/install-skill-${{ parameters.skill }}
+        title: Install ${{ parameters.skill }} skill
+        description: Adds the ${{ parameters.skill }} agent skill from https://backstage.io/.well-known/skills to .claude/skills, installed from the Backstage skills marketplace.
+        update: true
+
+  output:
+    links:
+      - title: Pull request
+        url: ${{ steps['publish-pr'].output.remoteUrl }}
