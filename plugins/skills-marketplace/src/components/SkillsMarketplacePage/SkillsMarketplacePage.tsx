@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Progress } from '@backstage/core-components';
+import { useApi, fetchApiRef } from '@backstage/frontend-plugin-api';
 import { Header, Container } from '@backstage/ui';
 import useAsync from 'react-use/esm/useAsync';
 import {
@@ -44,6 +45,7 @@ const buttonStyle: React.CSSProperties = {
 };
 
 const InstallButton = ({ skill }: { skill: Skill }) => {
+  const { fetch } = useApi(fetchApiRef);
   const [state, setState] = useState<'idle' | 'working' | 'done' | 'failed'>(
     'idle',
   );
@@ -54,7 +56,7 @@ const InstallButton = ({ skill }: { skill: Skill }) => {
       disabled={state === 'working'}
       onClick={() => {
         setState('working');
-        downloadSkillZip(skill)
+        downloadSkillZip(skill, fetch)
           .then(blob => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -121,7 +123,8 @@ const SkillCard = ({ skill }: { skill: Skill }) => (
 );
 
 export const SkillsMarketplacePage = () => {
-  const { value: skills, loading } = useAsync(fetchSkills, []);
+  const { fetch } = useApi(fetchApiRef);
+  const { value: skills, loading } = useAsync(() => fetchSkills(fetch), [fetch]);
 
   return (
     <>

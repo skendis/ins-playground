@@ -79,12 +79,15 @@ export const fallbackSkills: Skill[] = [
 // Downloads a skill as a zip archive containing its directory layout
 // (SKILL.md plus reference files), ready to unpack into a repository's
 // .claude/skills directory. Returns the generated zip blob.
-export async function downloadSkillZip(skill: Skill): Promise<Blob> {
+export async function downloadSkillZip(
+  skill: Skill,
+  fetchFn: typeof fetch = fetch,
+): Promise<Blob> {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   await Promise.all(
     skill.files.map(async file => {
-      const response = await fetch(skillFileUrl(skill.name, file));
+      const response = await fetchFn(skillFileUrl(skill.name, file));
       if (!response.ok) {
         throw new Error(
           `Failed to download ${file}: ${response.status} ${response.statusText}`,
@@ -96,9 +99,11 @@ export async function downloadSkillZip(skill: Skill): Promise<Blob> {
   return zip.generateAsync({ type: 'blob' });
 }
 
-export async function fetchSkills(): Promise<Skill[]> {
+export async function fetchSkills(
+  fetchFn: typeof fetch = fetch,
+): Promise<Skill[]> {
   try {
-    const response = await fetch(SKILLS_URL);
+    const response = await fetchFn(SKILLS_URL);
     if (!response.ok) {
       throw new Error(`${response.status} ${response.statusText}`);
     }
