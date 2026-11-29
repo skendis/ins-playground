@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: Static website created with the Backstage Static Website template
+spec:
+  type: website
+  lifecycle: experimental
+  owner: user:guest

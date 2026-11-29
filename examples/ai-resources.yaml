@@ -1,0 +1,22 @@
+# AI resources modeled in the catalog.
+# Requires @backstage/plugin-catalog-backend-module-ai-model (registered in packages/backend/src/index.ts).
+# https://backstage.io/docs/ai
+apiVersion: backstage.io/v1alpha1
+kind: AiResource
+metadata:
+  name: onboard-to-openapi-server
+  description: Skill from the backstage.io skills marketplace (skills.sh). Onboards an existing Backstage backend plugin to the repo's OpenAPI tooling.
+  tags:
+    - ai
+    - skill
+    - openapi
+spec:
+  type: skill
+  lifecycle: experimental
+  owner: user:guest
+  disciplines:
+    - backend
+  categories:
+    - openapi
+  agents:
+    - claude-code

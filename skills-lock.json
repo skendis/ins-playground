@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "onboard-to-openapi-server": {
+      "source": "backstage.io",
+      "sourceUrl": "https://backstage.io/",
+      "sourceType": "well-known",
+      "computedHash": "70ed0f816e49ab9e07af3ac9623a856a683783555b0663dfcbbaa5292cee3ca7",
+      "wellKnownDigest": "sha256:b4f12d7e7845fc2ab7bc8757dce5da335841be40550abb6253a2903e1553a605"
+    }
+  }
+}
