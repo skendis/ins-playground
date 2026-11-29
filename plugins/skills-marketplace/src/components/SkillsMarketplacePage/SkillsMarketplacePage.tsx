@@ -132,13 +132,26 @@ export const SkillsMarketplacePage = () => {
       <Container>
         <p style={{ maxWidth: 720 }}>
           Browse agent skills published on backstage.io. To install one into
-          this repository, run the{' '}
-          <a href="/create/templates/default/install-backstage-skill">
-            Install Agent Skill template
-          </a>{' '}
-          - it commits the skill to .claude/skills on the main branch. You can
-          also download a skill as a zip, or copy the skills.sh CLI command to
+          this repository, run the Install Agent Skill template - it commits
+          the skill to .claude/skills on the main branch. You can also
+          download a skill as a zip, or copy the skills.sh CLI command to
           install it from your terminal instead.
+        </p>
+        <p style={{ maxWidth: 720 }}>
+          <a
+            href="/create/templates/default/install-backstage-skill"
+            style={{
+              display: 'inline-block',
+              padding: '8px 16px',
+              borderRadius: 4,
+              background: '#0a7ea4',
+              color: '#fff',
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Open the Install Agent Skill template
+          </a>
         </p>
         {loading ? (
           <Progress />
