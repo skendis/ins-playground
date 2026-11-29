@@ -2,12 +2,15 @@ import {
   createFrontendPlugin,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import StorefrontIcon from '@material-ui/icons/Storefront';
 
 import { rootRouteRef } from './routes';
 
 export const page = PageBlueprint.make({
   params: {
     path: '/skills-marketplace',
+    title: 'Skills Marketplace',
+    icon: <StorefrontIcon />,
     routeRef: rootRouteRef,
     loader: () =>
       import('./components/SkillsMarketplacePage').then(m => (

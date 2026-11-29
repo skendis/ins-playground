@@ -5385,6 +5385,7 @@ __metadata:
     "@backstage/frontend-test-utils": "npm:^1.0.0"
     "@backstage/theme": "npm:^0.7.4"
     "@backstage/ui": "npm:^0.20.0"
+    "@material-ui/icons": "npm:^4.11.3"
     "@testing-library/dom": "npm:^10.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^16.0.0"
